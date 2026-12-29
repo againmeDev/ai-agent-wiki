@@ -1,0 +1,25 @@
+# 비밀값 · 로컬 설정
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+
+# 실행 중 생기는 로컬 파일
+*.sqlite
+*.sqlite3
+*.db
+my_memory.json
+
+# 편집기 · OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

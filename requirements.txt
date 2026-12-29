@@ -1,0 +1,19 @@
+# ── 1~9장 공통 모듈 (llm_client.py, tool_llm.py) ──
+openai
+anthropic
+python-dotenv
+
+# ── 10장: LangChain · LangGraph · MCP · FastAPI SSE ──
+langchain
+langchain-openai
+langchain-anthropic
+langchain-ollama
+langgraph
+langgraph-checkpoint-sqlite
+numpy
+langchain-mcp-adapters
+mcp
+fastapi
+uvicorn
+pydantic
+langsmith

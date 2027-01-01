@@ -17,13 +17,17 @@ ReAct 루프의 뼈대 (에이전트의 심장)
     답하면, 우리 코드가 그 형식을 해석해 도구를 실행한다.
   · 이 장의 tool_registry.py 에 등록된 도구 4종을 그대로 쓴다.
 
-준비: 같은 폴더에 1장의 llm_client.py 와 .env, 그리고 tool_registry.py 가 있어야 합니다.
+준비: 루트의 llm_client.py 와 .env, 그리고 같은 폴더의 tool_registry.py 가 있어야 합니다.
 """
 from __future__ import annotations
 
 import json
 import re
+import sys
+from pathlib import Path
 from typing import Callable
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from llm_client import call_llm, resolve_model, resolve_provider
 from tool_registry import registry

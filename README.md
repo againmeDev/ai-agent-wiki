@@ -70,11 +70,11 @@ API 키 발급:
 
 ## 장별 폴더와 실행 파일
 
-각 장의 폴더에서 아래 파일을 실행합니다. `llm_client.py` 는 1장 공통 모듈이며 2~9장 폴더에도 같은 파일이 들어 있어 각 장을 단독으로 실행할 수 있습니다.
+각 장의 폴더에서 아래 파일을 실행합니다. 루트의 `llm_client.py` 하나가 1~9장의 공통 모듈이며, 각 실행 스크립트가 루트 파일을 import합니다. `.env` 는 루트에 두고, 10장은 LangChain 전용 `ch10/lc_common.py` 를 사용합니다.
 
 | 장 | 주제 | 폴더 | 실행 파일 |
 |---|---|---|---|
-| 1장 | LLM 호출과 스트리밍 | [`ch01/`](./ch01) | `llm_client.py`(공통 모듈), `01_basic_call.py`, `02_streaming.py` |
+| 1장 | LLM 호출과 스트리밍 | [`ch01/`](./ch01) | `01_basic_call.py`, `02_streaming.py` |
 | 2장 | 정해진 형식으로 답 받기 (Structured Output) | [`ch02/`](./ch02) | `structured_output.py` |
 | 3장 | 도구 쓰기와 생각-행동 반복 (Tool Calling & ReAct) | [`ch03/`](./ch03) | `tool_registry.py`, `manual_react.py`, `tool_llm.py`(공통 모듈), `native_tool_agent.py` |
 | 4장 | 중간에 끼어들어 다듬기 (LangChain 미들웨어) | [`ch04/`](./ch04) | `middleware_demo.py` |

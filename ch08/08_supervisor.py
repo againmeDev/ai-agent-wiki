@@ -4,7 +4,7 @@
     python3 08_supervisor.py
 
 준비:
-    이 파일과 같은 폴더에 1장의 llm_client.py 와 .env 를 둔다.
+    루트의 llm_client.py 와 .env 를 둔다.
 
 하는 일:
   supervisor(팀 관리자)가 '다음에 누가 일할지'를 LLM 으로 정하고,
@@ -16,8 +16,12 @@ from __future__ import annotations
 
 import copy
 import re
+import sys
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Callable
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from llm_client import call_llm, resolve_model, resolve_provider
 

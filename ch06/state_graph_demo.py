@@ -19,13 +19,17 @@
 ★ '의도 분류(classify)' 노드는 실제 LLM(call_llm)이 판단하고, 주문 조회·환불 가능 여부 같은
   조건·계산은 코드가 합니다. (판단이 필요한 곳에만 LLM을 쓰는 것이 실무 패턴)
 
-준비: 같은 폴더에 1장의 llm_client.py 와 .env 가 있어야 합니다.
+준비: 루트의 llm_client.py 와 .env 가 있어야 합니다.
 """
 from __future__ import annotations
 
 import copy
 import re
+import sys
+from pathlib import Path
 from typing import Any, Callable
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from llm_client import call_llm, resolve_model, resolve_provider
 

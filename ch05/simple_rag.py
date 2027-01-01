@@ -14,7 +14,7 @@
        근거가 약하면 LLM을 부르기 전에 멈추고 "문서에서 찾을 수 없습니다"라고 말한다(grounded refusal).
     ⑤ 답변에는 출처(청크 id, 제목, 유사도)를 붙인다.
 
-준비: 같은 폴더에 1장의 llm_client.py 와 .env 가 있어야 합니다.
+준비: 루트의 llm_client.py 와 .env 가 있어야 합니다.
   LLM_PROVIDER=copilot 로 설정하면 GitHub Copilot CLI(copilot -p)를 사용합니다.
   키가 없고 copilot.exe가 PATH에 있으면 자동으로 Copilot CLI를 선택합니다.
   (문서 8건은 학습용 예시 데이터이고, 검색기 부분은 API 키 없이도 동작합니다)
@@ -26,6 +26,9 @@ import re
 import sys
 from collections import Counter
 from dataclasses import dataclass
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from llm_client import call_llm, resolve_model, resolve_provider
 

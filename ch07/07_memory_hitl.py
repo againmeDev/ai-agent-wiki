@@ -4,7 +4,7 @@
     python3 07_memory_hitl.py
 
 준비:
-    이 파일과 같은 폴더에 1장의 llm_client.py 와 .env 를 둔다.
+    루트의 llm_client.py 와 .env 를 둔다.
 
 하는 일:
   A. 단기 메모리 — 최근 3턴만 남기고, 밀려난 턴은 LLM 으로 요약해 한 덩어리로 접는다
@@ -18,9 +18,12 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from llm_client import call_llm, resolve_model, resolve_provider
 

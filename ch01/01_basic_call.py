@@ -11,6 +11,11 @@
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from llm_client import LLMResponse, call_llm, resolve_model, resolve_provider
 
 SYSTEM_PROMPT = "당신은 친절한 AI 튜터입니다. 핵심만 한국어로 답하세요."

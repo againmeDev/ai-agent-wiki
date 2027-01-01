@@ -20,18 +20,19 @@
     4) RetryMiddleware           : 일시적 오류(Timeout/Connection)에 지수 백오프 재시도
     5) TokenBudgetMiddleware     : 세션 토큰 예산 초과 시 조기 종료(early exit)
 
-준비: 같은 폴더에 1장의 llm_client.py 와 .env 가 있어야 합니다.
+준비: 루트의 llm_client.py 와 VS Code customendpoint 설정이 있어야 합니다.
 """
 from __future__ import annotations
 
 import re
-import json
-import os
 import sys
 import time
-import urllib.request
-from pathlib import Path
 from dataclasses import dataclass, field
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from llm_client import call_llm, resolve_model, resolve_provider
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -236,83 +237,16 @@ class TokenBudgetMiddleware(Middleware):
 MODEL_SYSTEM_PROMPT = "당신은 친절한 사내 안내 데스크입니다. 한국어로 세 문장 이내로 간결하게 답하세요."
 
 
-@dataclass
-class CurrentLLMConfig:
-    name: str
-    model_id: str
-    model_name: str
-    url: str
-    api_key: str
-
-
-@dataclass
-class CurrentLLMResponse:
-    content: str
-    prompt_tokens: int
-    completion_tokens: int
-    total_tokens: int
-
-
-def load_current_llm_config() -> CurrentLLMConfig:
-    appdata = os.environ.get("APPDATA")
-    if not appdata:
-        raise RuntimeError("APPDATA 환경변수가 없어 현재 VS Code LLM 설정을 찾을 수 없습니다.")
-    path = Path(appdata) / "Code" / "User" / "chatLanguageModels.json"
-    with path.open(encoding="utf-8") as f:
-        vendors = json.load(f)
-    for vendor in vendors:
-        if vendor.get("vendor") != "customendpoint":
-            continue
-        for model in vendor.get("models", []):
-            if model.get("id") == "auto":
-                return CurrentLLMConfig(
-                    name=vendor.get("name", "customendpoint"),
-                    model_id=model["id"],
-                    model_name=model.get("name", model["id"]),
-                    url=model["url"],
-                    api_key=vendor["apiKey"],
-                )
-    raise RuntimeError("chatLanguageModels.json 에 model id 'auto'인 customendpoint가 없습니다.")
-
-
-def call_current_llm(messages: list[dict[str, str]], *, temperature: float,
-                     max_tokens: int) -> CurrentLLMResponse:
-    config = load_current_llm_config()
-    payload = json.dumps({
-        "model": config.model_id,
-        "messages": messages,
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        config.url,
-        data=payload,
-        headers={
-            "Authorization": f"Bearer {config.api_key}",
-            "Content-Type": "application/json",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=120) as response:
-        body = json.loads(response.read().decode("utf-8"))
-    choice = body["choices"][0]["message"]["content"]
-    usage = body.get("usage") or {}
-    return CurrentLLMResponse(
-        content=choice or "",
-        prompt_tokens=usage.get("prompt_tokens", 0),
-        completion_tokens=usage.get("completion_tokens", 0),
-        total_tokens=usage.get("total_tokens", 0),
-    )
-
-
 def call_model(req: Request, ctx: dict) -> Response:
-    llm_resp = call_current_llm(
+    provider = resolve_provider("customendpoint")
+    llm_resp = call_llm(
         [
             {"role": "system", "content": MODEL_SYSTEM_PROMPT},
             {"role": "user", "content": req.question},
         ],
         temperature=0.2,
         max_tokens=300,
+        provider=provider,
     )
     return Response(
         content=llm_resp.content,
@@ -419,8 +353,8 @@ def main() -> None:
     hr("═")
     print("  4장 · 중간에 끼어들어 다듬기 — 입력 검증 · 캐시 · 재시도 · 로깅 · 토큰 예산")
     hr("═")
-    current_llm = load_current_llm_config()
-    print(f"사용할 제공자: {current_llm.name} (model: {current_llm.model_name})")
+    provider = resolve_provider("customendpoint")
+    print(f"사용할 제공자: {provider} (model: {resolve_model(provider)})")
 
     print("\n[미들웨어 체인]")
     print("  요청 → logging → input_validation → cache → budget → retry → [MODEL] "

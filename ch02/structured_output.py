@@ -13,7 +13,7 @@
   6) 마지막으로, 일부러 만족할 수 없는 규칙을 써서 '재시도 소진 → 이관' 경로를 실제로 밟아 본다.
 
 준비:
-  이 파일과 같은 폴더에 1장의 llm_client.py 와 .env 를 두고 실행합니다.
+  루트의 llm_client.py 와 .env 를 두고 실행합니다.
   표준 라이브러리(json·re·dataclass)만으로 검증기를 직접 구현합니다.
 """
 from __future__ import annotations
@@ -21,7 +21,11 @@ from __future__ import annotations
 import copy
 import json
 import re
+import sys
 from dataclasses import dataclass
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from llm_client import call_llm, resolve_model, resolve_provider
 

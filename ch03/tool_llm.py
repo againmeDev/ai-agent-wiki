@@ -1,6 +1,6 @@
 """3장 공통 모듈 — tool_llm.py
 
-1장 llm_client.py 와 같은 .env · 제공자 선택 규칙을 그대로 따르면서,
+루트 llm_client.py 와 같은 .env · 제공자 선택 규칙을 그대로 따르면서,
 LLM에 '도구 목록(tools)'을 함께 보내는 함수 chat_with_tools() 를 제공한다.
 
     from tool_llm import chat_with_tools
@@ -25,9 +25,13 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import urllib.request
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from llm_client import resolve_model, resolve_provider
 

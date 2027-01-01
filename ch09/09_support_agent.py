@@ -6,7 +6,7 @@
     python3 09_support_agent.py --memory-file ./my_memory.json   # 장기 메모리 파일 위치 지정
 
 준비:
-    이 파일과 같은 폴더에 1장의 llm_client.py 와 .env 를 둔다.
+    루트의 llm_client.py 와 .env 를 둔다.
 
 이 한 파일에 들어간 부품 (앞 장에서 하나씩 배운 것)
   · 가드레일  — 개인정보 가리기(마스킹), 빈 입력 차단, 토큰 예산 확인
@@ -23,11 +23,14 @@ import argparse
 import json
 import math
 import re
+import sys
 import tempfile
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from llm_client import call_llm, resolve_model, resolve_provider
 

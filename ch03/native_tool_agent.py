@@ -12,11 +12,15 @@
   tool_llm.py 가 OpenAI · Anthropic · DeepSeek · Ollama 의 서로 다른 형식을 하나로 맞춰 주므로
   이 파일의 코드는 제공자가 바뀌어도 한 글자도 변하지 않는다.
 
-준비: 같은 폴더에 1장의 llm_client.py 와 .env, tool_registry.py, tool_llm.py 가 있어야 합니다.
+준비: 루트의 llm_client.py 와 .env, 그리고 같은 폴더의 tool_registry.py, tool_llm.py 가 있어야 합니다.
 """
 from __future__ import annotations
 
 import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from llm_client import resolve_model, resolve_provider
 from tool_llm import chat_with_tools

@@ -15,19 +15,28 @@
     ⑤ 답변에는 출처(청크 id, 제목, 유사도)를 붙인다.
 
 준비: 같은 폴더에 1장의 llm_client.py 와 .env 가 있어야 합니다.
+  LLM_PROVIDER=copilot 로 설정하면 GitHub Copilot CLI(copilot -p)를 사용합니다.
+  키가 없고 copilot.exe가 PATH에 있으면 자동으로 Copilot CLI를 선택합니다.
   (문서 8건은 학습용 예시 데이터이고, 검색기 부분은 API 키 없이도 동작합니다)
 """
 from __future__ import annotations
 
 import math
 import re
+import sys
 from collections import Counter
 from dataclasses import dataclass
 
 from llm_client import call_llm, resolve_model, resolve_provider
 
 
-def hr(char: str = "─", width: int = 72) -> None:
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+
+def hr(char: str = "-", width: int = 72) -> None:
     print(char * width)
 
 
@@ -245,9 +254,9 @@ QUESTIONS: list[str] = [
 
 def main() -> None:
     print()
-    hr("═")
+    hr("=")
     print("  5장 · RAG 기초 — 청킹 → TF-IDF 검색 → 근거를 붙여 LLM에게 묻고, 근거 없으면 거절")
-    hr("═")
+    hr("=")
     provider = resolve_provider()
     print(f"사용할 제공자: {provider} (model: {resolve_model(provider)})")
 

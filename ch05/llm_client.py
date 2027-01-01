@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+import subprocess
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,12 +28,13 @@ from dotenv import load_dotenv
 ENV_PATH = Path(__file__).resolve().parent / ".env"
 load_dotenv(ENV_PATH)  # 이 파일과 같은 폴더의 .env 를 읽는다 (이미 있는 환경변수가 우선)
 
-SUPPORTED_PROVIDERS = ("openai", "anthropic", "deepseek", "ollama")
+SUPPORTED_PROVIDERS = ("openai", "anthropic", "deepseek", "ollama", "copilot")
 DEFAULT_MODELS = {
     "openai": "gpt-4o-mini",
     "anthropic": "claude-sonnet-4-5",
     "deepseek": "deepseek-flash",
     "ollama": "llama3.2",
+    "copilot": "auto",
 }
 VALID_ROLES = ("system", "user", "assistant")
 
@@ -88,10 +91,13 @@ def resolve_provider(provider: str | None = None) -> str:
         return "deepseek"
     if os.environ.get("OLLAMA_BASE_URL"):
         return "ollama"
+    if shutil.which("copilot"):
+        return "copilot"
     raise RuntimeError(
         ".env 에 사용할 제공자가 없습니다. OPENAI_API_KEY · ANTHROPIC_API_KEY · "
         "DEEPSEEK_API_KEY 중 하나를 채우거나, 로컬 Ollama 를 쓰려면 "
-        "OLLAMA_BASE_URL=http://localhost:11434 를 설정하세요."
+        "OLLAMA_BASE_URL=http://localhost:11434 를 설정하세요. "
+        "GitHub Copilot CLI 가 설치되어 있으면 copilot 을 사용할 수 있습니다."
     )
 
 
@@ -131,6 +137,59 @@ def _call_openai(messages: list[Message], model: str,
         prompt_tokens=usage.prompt_tokens if usage else 0,
         completion_tokens=usage.completion_tokens if usage else 0,
         total_tokens=usage.total_tokens if usage else 0,
+    )
+
+
+def _call_copilot(messages: list[Message], model: str) -> LLMResponse:
+    """GitHub Copilot CLI 의 비대화형 -p 모드를 호출한다."""
+    executable = shutil.which("copilot")
+    if not executable:
+        raise RuntimeError(
+            "GitHub Copilot CLI(copilot)를 찾을 수 없습니다. "
+            "CLI를 설치하고 copilot login 으로 로그인해 주세요."
+        )
+
+    prompt_parts = []
+    for message in messages:
+        role = message["role"]
+        prompt_parts.append(f"<{role}>\n{message['content']}\n</{role}>")
+    prompt = "\n\n".join(prompt_parts)
+    command = [
+        executable,
+        "-p", prompt,
+        "--silent",
+        "--no-color",
+        "--no-custom-instructions",
+        "--no-ask-user",
+        "--model", model,
+    ]
+    try:
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+    except OSError as exc:
+        raise RuntimeError(f"GitHub Copilot CLI 실행에 실패했습니다: {exc}") from exc
+    if result.returncode != 0:
+        detail = result.stderr.strip() or result.stdout.strip() or "오류 메시지 없음"
+        raise RuntimeError(
+            f"GitHub Copilot CLI가 종료 코드 {result.returncode}로 실패했습니다: {detail}"
+        )
+    content = result.stdout.strip()
+    if not content:
+        raise RuntimeError("GitHub Copilot CLI가 빈 응답을 반환했습니다.")
+    return LLMResponse(
+        provider="copilot",
+        model=model,
+        content=content,
+        finish_reason="stop",
+        prompt_tokens=0,
+        completion_tokens=0,
+        total_tokens=0,
     )
 
 
@@ -250,6 +309,8 @@ def call_llm(
         return _call_anthropic(messages, model, temperature, max_tokens)
     if name == "deepseek":
         return _call_deepseek(messages, model, temperature, max_tokens)
+    if name == "copilot":
+        return _call_copilot(messages, model)
     return _call_ollama(messages, model, temperature, max_tokens)
 
 
